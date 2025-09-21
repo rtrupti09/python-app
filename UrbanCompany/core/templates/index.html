@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home Services{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h2 class="text-center mb-4 text-black text-xl font-semibold">Our Services</h2>
+
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-lg font-semibold mb-3">Filter Services</h5>
+                    <form method="get" class="vstack gap-3">
+                        <!-- Price Range -->
+                        <div>
+                            <label class="form-label mb-1">Price Range</label>
+                            <div class="d-flex gap-2">
+                                <input type="number" name="price_min" class="form-control" placeholder="Min" value="{{ filters.price_min }}">
+                                <input type="number" name="price_max" class="form-control" placeholder="Max" value="{{ filters.price_max }}">
+                            </div>
+                        </div>
+
+                        <!-- Duration Range -->
+                        <div>
+                            <label class="form-label mb-1">Duration (mins)</label>
+                            <div class="d-flex gap-2">
+                                <input type="number" name="duration_min" class="form-control" placeholder="Min" value="{{ filters.duration_min }}">
+                                <input type="number" name="duration_max" class="form-control" placeholder="Max" value="{{ filters.duration_max }}">
+                            </div>
+                        </div>
+
+                        <!-- Availability -->
+                        <div>
+                            <label class="form-label mb-1">Availability</label>
+                            <select name="availability" class="form-select">
+                                <option value="">All</option>
+                                <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option>
+                                <option value="unavailable" {% if filters.availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                            </select>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-dark btn-sm w-100">Apply</button>
+                            <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="col-md-9">
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for category in categories %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border border-gray-200 bg-white rounded-lg transition-transform hover:-translate-y-1 hover:shadow-md">
+                        {% if category.icon %}
+                        <img src="{{ category.icon.url }}" alt="{{ category.name }}" class="card-img-top fixed-image" style="height: 120px; object-fit: contain; width: 100%; background: #fff;" />
+                        {% else %}
+                        <div class="bg-gray-100 d-flex align-items-center justify-content-center" style="height: 120px;">
+                            <i class="fas fa-image fa-lg text-gray-400"></i>
+                        </div>
+                        {% endif %}
+
+                        <div class="card-body px-3 py-2">
+                            <h5 class="card-title text-sm font-semibold text-black mb-1">{{ category.name }}</h5>
+                            <p class="card-text text-xs text-gray-600 mb-2">{{ category.description|truncatewords:14 }}</p>
+                            <a href="{% url 'category_services' category.id %}" class="btn btn-dark btn-sm text-xs px-3 py-1">View</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center text-sm">
+                        {% if filters.search or filters.price_min or filters.price_max or filters.duration_min or filters.duration_max or filters.availability %}
+                            No categories match your filter criteria. Try adjusting your filters.
+                        {% else %}
+                            No service categories available at the moment.
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+from django.shortcuts import render,redirect
+from django.contrib.auth import authenticate, login
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+# Create your views here.
+
+def index(req):
+    return render(req, "index.html")
+
+def login_view(request):
+    if request.method == 'POST':
+        email = request.POST['username']  # email is used as username
+        password = request.POST['password']
+
+        try:
+            # Try to authenticate with email instead of username
+            user = authenticate(request, username=email, password=password)
+
+            if user is not None:
+                login(request, user)
+                messages.success(request, 'Login successful.')
+
+                # Redirect based on customer or professional
+                if user.is_customer:
+                    return redirect('index')  # Redirect customer to home
+                elif user.is_professional:
+                    return redirect('service')  # Redirect professional to service page
+                else:
+                    return redirect('index')  # fallback in case no role assigned
+            else:
+                messages.error(request, 'Invalid email or password.')
+        except User.DoesNotExist:
+            messages.error(request, 'Invalid email or password.')
+
+    return render(request, 'login.html')
+
+
+def register_view(request):
+    if request.method == 'POST':
+        username = request.POST['username']
+        email = request.POST['email']
+        password = request.POST['password']
+        user_type = request.POST.get('user_type')  # Get the selected user type (either 'customer' or 'professional')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already taken.')
+        elif User.objects.filter(email=email).exists():
+            messages.error(request, 'Email already registered.')
+        else:
+            user = User.objects.create_user(username=username, email=email, password=password)
+            
+            if user_type == 'customer':
+                user.is_customer = True
+            elif user_type == 'professional':
+                user.is_professional = True
+            
+            user.save()
+            
+            messages.success(request, 'Account created successfully. You can now log in.')
+            return redirect('login')
+    
+    return render(request, 'register.html')
+
+
+
+def service_view(request):
+    return render(request, "service.html")
+
+

@@ -1,0 +1,39 @@
+{% load static %}
+{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-900">
+
+    <div class="max-w-7xl mx-auto p-6">
+        <h1 class="text-4xl font-bold mb-8">Home services at your doorstep</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <!-- Left Service Selection Box -->
+            <div class="bg-gray-100 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">What are you looking for?</h2>
+                <div class="grid grid-cols-3 gap-4">
+                    {% for service in services %}
+                        <div class="flex flex-col items-center bg-white p-4 rounded-lg shadow hover:shadow-lg cursor-pointer">
+                            <img src="{% static 'images/main_image.png' %}" alt="{{ service.title }}" class="w-12 h-12 mb-2">
+                            <p class="text-center text-sm font-medium">{{ service.title }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Image Section -->
+            <div class="grid grid-cols-2 grid-rows-2 gap-4">
+                <img src="{% static 'images/spa_for_womans.png' %}" alt="Service 1" class="w-full h-full object-cover rounded-lg row-span-2">
+                <img src="{% static 'images/sloan_for_womans.png' %}" alt="Service 2" class="w-full h-full object-cover rounded-lg">
+                <img src="{% static 'images/makeup.jpeg' %}" alt="Service 3" class="w-full h-full object-cover rounded-lg">
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

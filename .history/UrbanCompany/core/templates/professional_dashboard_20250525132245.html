@@ -1,0 +1,54 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sidebar Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="h-screen flex bg-gray-100 font-sans">
+
+  <!-- Sidebar -->
+  <div class="w-64 bg-gray-400 text-white flex flex-col justify-between">
+    <div class="p-4">
+      <!-- Logo -->
+   <div class="flex items-center justify-start space-x-3 mb-10">
+  <img src="{% static '/images/urbancompany-logo.png' %}" alt="Urban Company Logo"
+       class="w-10 h-10 rounded-full object-cover" />
+  <h2 class="text-start font-bold text-white text-lg">Urban<br>Company</h2>
+</div>
+
+
+      <!-- Nav -->
+      <nav class="space-y-2">
+        <a href="#" class="flex items-center px-4 py-2 bg-gray-800 rounded-lg font-medium">
+          <i class="fas fa-home mr-3 text-white"></i>
+          Dashboard
+        </a>
+        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-800 rounded-lg">
+          <i class="fas fa-users mr-3"></i>
+          Profile
+        </a>
+        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-800 rounded-lg">
+          <i class="fas fa-folder mr-3"></i>
+          Orders
+        </a>
+        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-800 rounded-lg">
+          <i class="fas fa-calendar-alt mr-3"></i>
+          Logout
+        </a>
+      </nav>
+
+  
+    </div>
+
+  </div>
+
+  <!-- Main Content -->
+
+
+</body>
+</html>

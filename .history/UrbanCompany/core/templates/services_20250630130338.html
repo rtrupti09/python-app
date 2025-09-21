@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} Services{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-white px-3 py-2 rounded shadow-sm">
+            <li class="breadcrumb-item d-flex align-items-center">
+                <i class="bi bi-house-door-fill me-2 text-dark"></i>
+                <a href="{% url 'index' %}" class="text-decoration-none text-dark">Home</a>
+            </li>
+            <li class="breadcrumb-item active d-flex align-items-center text-muted" aria-current="page">
+                <i class="bi bi-chevron-right mx-2 text-secondary"></i>
+                {{ category.name }}
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Page Heading -->
+    <h2 class="text-center fw-bold text-dark mb-4">{{ category.name }} Services</h2>
+
+    <!-- Filter/Search Form -->
+    <form method="get" class="row g-2 align-items-end mb-4">
+        <div class="col-md-3">
+            <label class="form-label mb-1">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Search services..." value="{{ filters.search }}">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-dark">Apply</button>
+        </div>
+        <div class="col-md-1 d-grid">
+            <a href="?" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+    <!-- End Filter/Search Form -->
+
+    {% if debug_info %}
+    <div class="mb-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-folder-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <p class="mb-1 text-muted small">Category</p>
+                            <h6 class="mb-0 fw-semibold text-dark">{{ debug_info.category_name }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex justify-content-center align-items-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-grid-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <p class="mb-1 text-muted small">Total Services</p>
+                            <h6 class="mb-0 fw-semibold text-dark">{{ debug_info.services_count }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex justify-content-center align-items-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-people-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <p class="mb-1 text-muted small">Professionals Available</p>
+                            <h6 class="mb-0 fw-semibold text-dark">{{ debug_info.services_with_professionals_count }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    
+    
+    <!-- Services Grid -->
+<div class="row g-4">
+    {% for service_data in services_data %}
+    {% with service=service_data.service %}
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative h-100 service-card transition">
+            
+            <!-- Image Section -->
+            {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.name }}"
+                 class="card-img-top fixed-image"
+                 style="height: 240px; object-fit: contain; width: 100%; background: #fff;" />
+            {% else %}
+            <div class="d-flex justify-content-center align-items-center bg-light"
+                 style="height: 240px;">
+                <i class="bi bi-image fs-1 text-muted"></i>
+            </div>
+            {% endif %}
+
+            <!-- Content Section -->
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-semibold text-dark mb-1" style="font-size: 1rem;">{{ service.name }}</h5>
+                    {% if service_data.professionals_count > 0 %}
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 small">
+                        {{ service_data.professionals_count }} Available
+                    </span>
+                    {% else %}
+                    <span class="badge bg-secondary text-white rounded-pill px-2 py-1 small">Unavailable</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-muted small mb-2">{{ service.description|truncatewords:10 }}</p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-bold text-dark">₹{{ service.base_price }}</span>
+                        <small class="text-muted ms-1">/ {{ service.duration }} mins</small>
+                    </div>
+                    <i class="bi bi-clock text-muted small"></i>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="card-footer bg-white border-0 px-3 pb-3">
+                {% if service_data.professionals_count > 0 %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'add_to_cart' service.id %}" class="btn btn-sm btn-outline-dark w-50 rounded-pill">
+                        <i class="fas fa-cart-plus me-1"></i>Add Services
+                    </a>
+                    <a href="{% url 'add_to_cart' service.id %}?book_now=true" class="btn btn-sm btn-dark w-50 rounded-pill">
+                        Book
+                    </a>
+                </div>
+                {% else %}
+                <button class="btn btn-sm btn-outline-secondary w-100 rounded-pill" disabled>
+                    Currently Unavailable
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+    {% empty %}
+    <div class="col-12">
+        <div class="d-flex flex-column align-items-center justify-content-center p-5 bg-light rounded shadow-sm">
+            <img src="{% static 'images/empty-state.png' %}" alt="No services" width="120" class="mb-3">
+            <h5 class="text-muted">No services found</h5>
+            <p class="text-secondary small">Please check back later or explore other categories.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+</div>
+{% endblock %}

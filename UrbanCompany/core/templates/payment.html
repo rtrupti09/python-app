@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}UrbanCompany | Payment{% endblock %}
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Payment Header -->
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">💳 Complete Your Payment</h2>
+                <p class="text-muted">Please review your order details before proceeding to payment.</p>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <strong>Order Summary</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p><strong>Service:</strong> {{ service.name }}</p>
+                            <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+                            <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Customer:</strong> {{ user.get_full_name }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Address:</strong> {{ address.address }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Button -->
+            <div class="text-center mt-4">
+                <button id="rzp-button" class="btn btn-success btn-lg px-5">💳 Pay Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+    "amount": "{{ amount }}",
+    "currency": "INR",
+    "name": "UrbanCompany",
+    "description": "Service Payment",
+    "image": "https://example.com/your_logo",
+    "order_id": "{{ order_id }}",
+    "handler": function (response) {
+        // Create a form and submit it to handle the payment callback
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{% url 'payment_callback' %}";
+
+        // Add CSRF token
+        var csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+
+        // Add payment details
+        var paymentIdInput = document.createElement('input');
+        paymentIdInput.type = 'hidden';
+        paymentIdInput.name = 'razorpay_payment_id';
+        paymentIdInput.value = response.razorpay_payment_id;
+        form.appendChild(paymentIdInput);
+
+        var orderIdInput = document.createElement('input');
+        orderIdInput.type = 'hidden';
+        orderIdInput.name = 'razorpay_order_id';
+        orderIdInput.value = response.razorpay_order_id;
+        form.appendChild(orderIdInput);
+
+        var signatureInput = document.createElement('input');
+        signatureInput.type = 'hidden';
+        signatureInput.name = 'razorpay_signature';
+        signatureInput.value = response.razorpay_signature;
+        form.appendChild(signatureInput);
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+    "prefill": {
+        "name": "{{ user.get_full_name }}",
+        "email": "{{ user.email }}",
+        "contact": "{{ user.profile.phone_number }}"
+    },
+    "theme": {
+        "color": "#3399cc"
+    }
+};
+
+var rzp1 = new Razorpay(options);
+
+document.getElementById('rzp-button').onclick = function(e) {
+    rzp1.open();
+    e.preventDefault();
+}
+
+rzp1.on('payment.failed', function (response) {
+    alert("Payment failed. Please try again.");
+    window.location.href = "{% url 'payment_failed' %}";
+});
+</script>
+{% endblock %} 

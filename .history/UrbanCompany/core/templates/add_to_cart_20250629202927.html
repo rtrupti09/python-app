@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}UrbanCompany | Add to Cart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Left Column: Form -->
+        <div class="col-md-8">
+            <div class="card shadow border-0 bg-white rounded-4 mx-auto" style="max-width: 720px;">
+                <div class="card-body px-4 py-4">
+                    <h3 class="mb-3 text-dark fw-bold">
+                        {% if is_book_now %}
+                            Book {{ service.name }}
+                        {% else %}
+                            Add {{ service.name }} to Cart
+                        {% endif %}
+                    </h3>
+
+                    <form method="post" action="{% url 'add_to_cart' service.id %}" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Service Details -->
+                        <div class="mb-4">
+                            <h6 class="text-dark border-bottom fw-bold   pb-2 mb-2">Service Details</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <p class="mb-0"><strong>Duration:</strong> {{ service.duration }} minutes</p>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <p class="mb-0"><strong>Base Price:</strong> ₹{{ service.base_price }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Professional Selection -->
+                        <div class="mb-4">
+                            <h6 class="text-dark border-bottom fw-bold pb-2 mb-3">Select a Professional</h6>
+                            {% if professionals %}
+                            <div class="row g-3">
+                                {% for professional in professionals %}
+                                <div class="col-sm-6">
+                                    <label for="professional_{{ professional.id }}" class="w-100">
+                                        <div class="card border border-dark-subtle shadow-sm h-100 p-2 position-relative">
+                                            <div class="form-check position-absolute top-0 end-0 m-2">
+                                                <input class="form-check-input" type="radio" name="professional"
+                                                    id="professional_{{ professional.id }}"
+                                                    value="{{ professional.id }}" required>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                {% if professional.profile_picture %}
+                                                <img src="{{ professional.profile_picture.url }}"
+                                                    class="rounded-circle border" width="48" height="48"
+                                                    style="object-fit: cover;">
+                                                {% else %}
+                                                <div class="rounded-circle bg-light d-flex justify-content-center align-items-center"
+                                                    style="width: 48px; height: 48px;">
+                                                    <i class="fas fa-user text-secondary"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1 text-dark">{{ professional.first_name }} {{ professional.last_name }}</h6>
+                                                    <small class="text-muted">Rating: {{ professional.avg_rating|default:"New" }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="alert alert-warning mb-0">
+                                No professionals available for this service at the moment.
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Booking Details -->
+                        <div class="mb-4">
+                            <h6 class="text-dark border-bottom fw-bold pb-2 mb-3">Booking Details</h6>
+                            <div class="bg-light border rounded px-3 py-2 mb-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1 text-dark"><i class="bi bi-calendar-check me-2"></i>Booking Availability</h6>
+                                    <p class="mb-0 small text-muted">Book from today up to 2 months ahead</p>
+                                </div>
+                                <span class="badge bg-dark text-white"><i class="bi bi-clock me-1"></i>IST</span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="booking_date" class="form-label text-dark">Date</label>
+                                    <input type="date" class="form-control form-control-sm border-dark" id="booking_date" name="booking_date" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="booking_time" class="form-label text-dark">Time</label>
+                                    <input type="time" class="form-control form-control-sm border-dark" id="booking_time" name="booking_time" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="address" class="form-label text-dark">Service Address</label>
+                                    <textarea class="form-control form-control-sm border-dark" id="address" name="address" rows="2" required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label for="notes" class="form-label text-dark">Additional Notes (Optional)</label>
+                                    <textarea class="form-control form-control-sm border-dark" id="notes" name="notes" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-3">
+                            <button type="submit" class="btn btn-dark btn-md px-4 rounded-pill shadow-sm">
+                                {% if is_book_now %}
+                                    <i class="fas fa-check-circle me-2"></i>Proceed to Payment
+                                {% else %}
+                                    <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+<!-- Right Column: Summary -->
+<div class="col-md-4">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+        {% if service.image %}
+        <div class="position-relative">
+            <img src="{{ service.image.url }}" class="w-100 rounded-0 fixed-image" style="max-height: 300px; object-fit: contain; background: #fff;" alt="{{ service.name }}">
+        </div>
+        {% endif %}
+        <div class="card-body px-3 py-3">
+            <h6 class="text-dark mb-2">
+                <i class="bi bi-info-circle me-2 text-primary"></i>Service Summary
+            </h6>
+
+            <h6 class="text-dark fw-semibold mb-1">{{ service.name }}</h6>
+            <p class="small text-muted mb-2">{{ service.description|truncatewords:20 }}</p>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary small"><i class="bi bi-cash-stack me-1"></i>Base Price:</span>
+                <span class="fw-semibold text-dark small">₹{{ service.base_price }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-secondary small"><i class="bi bi-clock me-1"></i>Duration:</span>
+                <span class="fw-semibold text-dark small">{{ service.duration }} mins</span>
+            </div>
+
+            <div class="border-top pt-2">
+                <small class="text-muted">Need help? Our team is here for you.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Form validation
+    (function () {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+{% endblock %}
+{% endblock %}

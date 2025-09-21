@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile Setup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-900 min-h-screen flex">
+
+  <!-- Left Sidebar for Steps -->
+  <div class="w-1/3 bg-black text-white flex flex-col justify-center items-center py-20">
+    <div class="flex flex-col items-center space-y-16 relative">
+      {% for s in "123" %}
+        <div class="flex flex-col items-center space-y-2">
+          <!-- Step Circle -->
+          <div class="w-5 h-5 rounded-full border-4 
+            {% if step == s|add:'0' %}
+              border-white bg-black
+            {% elif step > s|add:'0' %}
+              border-white bg-white
+            {% else %}
+              border-white bg-gray-600
+            {% endif %}"></div>
+
+          <!-- Step Text -->
+          <div class="text-center text-sm">
+            <div class="font-bold">
+              Step {{ s }}
+            </div>
+            <div class="text-gray-300">
+              {% if s == "1" %}Personal Information{% elif s == "2" %}Contact Information{% else %}Security Information{% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if not forloop.last %}
+          <!-- Vertical line connector -->
+          <div class="h-16 w-px bg-white"></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Content Form Area -->
+  <div class="w-2/3 p-16">
+    <div class="max-w-xl mx-auto">
+      <h1 class="text-2xl font-bold mb-8">Contact Information:</h1>
+      <p class="text-sm text-gray-500 mb-6">Required fields *</p>
+
+      <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="step" value="{{ step }}">
+
+        {% if step == 1 %}
+          <!-- Step 1: Personal Info -->
+          <div>
+            <label for="bio" class="block font-semibold mb-2">Bio *</label>
+            <textarea id="bio" name="bio" rows="4" required
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-black"
+              placeholder="Tell us a bit about yourself...">{{ form_data.bio }}</textarea>
+          </div>
+       <div class="relative">
+  <select id="gender" name="gender" required
+    class="w-full p-3 border border-gray-300 rounded-md shadow-sm bg-gray-100 appearance-none pr-10 focus:outline-none focus:ring-black">
+    <option value="" disabled selected>Select gender</option>
+    <option value="male" {% if form_data.gender == 'male' %}selected{% endif %}>Male</option>
+    <option value="female" {% if form_data.gender == 'female' %}selected{% endif %}>Female</option>
+    <option value="other" {% if form_data.gender == 'other' %}selected{% endif %}>Other</option>
+  </select>
+  <!-- Dropdown arrow -->
+  <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-600">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+      viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </div>
+</div>
+
+          <div>
+            <label for="age" class="block font-semibold mb-2">Age *</label>
+            <input type="number" id="age" name="age" min="18" required
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="Your age" value="{{ form_data.age }}">
+          </div>
+
+        {% elif step == 2 %}
+          <!-- Step 2: Contact Info -->
+          <div>
+            <label for="location" class="block font-semibold mb-2">Location *</label>
+            <input type="text" id="location" name="location"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="Your city or area" value="{{ form_data.location }}">
+          </div>
+          <div>
+            <label for="phone_number" class="block font-semibold mb-2">Phone Number *</label>
+            <input type="tel" id="phone_number" name="phone_number"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="+91 12345 67890" value="{{ form_data.phone_number }}">
+            <p class="text-xs text-gray-500 mt-1">Once phone number is saved you can edit after 24 hours.</p>
+          </div>
+          <div>
+            <label for="experience" class="block font-semibold mb-2">Years of Experience</label>
+            <input type="number" id="experience" name="experience"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="0" value="{{ form_data.experience }}">
+          </div>
+
+        {% elif step == 3 %}
+          <!-- Step 3: Security Info -->
+          <div>
+            <label for="certifications" class="block font-semibold mb-2">Certifications</label>
+            <textarea id="certifications" name="certifications" rows="3"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="List your certifications">{{ form_data.certifications }}</textarea>
+          </div>
+          <div>
+            <label for="linkedin" class="block font-semibold mb-2">LinkedIn Profile</label>
+            <input type="url" id="linkedin" name="linkedin"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="https://linkedin.com/in/yourprofile" value="{{ form_data.linkedin }}">
+          </div>
+          <div>
+            <label for="service_area" class="block font-semibold mb-2">Service Area</label>
+            <input type="text" id="service_area" name="service_area"
+              class="w-full p-3 border border-gray-300 rounded-md shadow-sm"
+              placeholder="City or region you serve" value="{{ form_data.service_area }}">
+          </div>
+          <label class="flex items-center mt-4 space-x-3">
+            <input type="checkbox" name="is_available"
+              class="h-5 w-5 text-black border-gray-300 rounded"
+              {% if form_data.is_available %}checked{% endif %}>
+            <span class="text-sm font-medium text-gray-700">Available for hire</span>
+          </label>
+        {% endif %}
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between pt-10 border-t border-gray-300 mt-6">
+          {% if step > 1 %}
+            <button type="submit" name="action" value="back"
+              class="rounded-md border border-gray-400 px-6 py-2 text-gray-700 bg-white hover:bg-gray-100">
+              ← Back
+            </button>
+          {% else %}
+            <div></div>
+          {% endif %}
+          {% if step < 3 %}
+            <button type="submit" name="action" value="next"
+              class="rounded-md bg-black text-white px-8 py-2 hover:bg-gray-900">
+              Next →
+            </button>
+          {% else %}
+            <button type="submit" name="action" value="submit"
+              class="rounded-md bg-green-600 text-white px-8 py-2 hover:bg-green-700">
+              Submit
+            </button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

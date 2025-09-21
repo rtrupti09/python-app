@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Calendar Test - UrbanCompany{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Calendar Validation Test</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle me-2"></i>Calendar Features</h6>
+                        <ul class="mb-0">
+                            <li>Uses Indian Standard Time (IST)</li>
+                            <li>Prevents booking for past dates</li>
+                            <li>Limits booking to 2 months in advance</li>
+                            <li>Real-time validation with visual feedback</li>
+                            <li>Prevents booking for past times on today's date</li>
+                        </ul>
+                    </div>
+
+                    <form class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="booking_date" class="form-label">Booking Date</label>
+                                <input type="date" class="form-control" id="booking_date" name="booking_date" required>
+                                <div class="form-text">Select a date between today and 2 months from now</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="booking_time" class="form-label">Booking Time</label>
+                                <input type="time" class="form-control" id="booking_time" name="booking_time" required>
+                                <div class="form-text">Select a time (if today, must be future time)</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Test Validation
+                            </button>
+                            <button type="button" class="btn btn-secondary ms-2" onclick="resetForm()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-4">
+                        <h6>Current Time Information:</h6>
+                        <div id="timeInfo" class="alert alert-light">
+                            Loading...
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6>Debug Information:</h6>
+                            <div id="debugInfo" class="alert alert-warning">
+                                <small>Debug info will appear here when you interact with the form...</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6>Test Same-Day Booking:</h6>
+                            <div class="alert alert-success">
+                                <p><strong>To test same-day booking:</strong></p>
+                                <ol>
+                                    <li>Select today's date in the date picker</li>
+                                    <li>Select a time at least 30 minutes from now</li>
+                                    <li>You should see a green checkmark for valid selections</li>
+                                    <li>Try selecting a past time to see the error message</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    function resetForm() {
+        document.querySelector('form').reset();
+        // Re-initialize calendar validator
+        if (window.calendarValidator) {
+            window.calendarValidator.init();
+        }
+    }
+
+    // Update time info every second
+    function updateTimeInfo() {
+        if (window.calendarValidator) {
+            const currentDate = window.calendarValidator.getCurrentIndianDate();
+            const currentTime = window.calendarValidator.getCurrentIndianTime();
+            const maxDate = window.calendarValidator.getMaxBookingDate();
+            
+            document.getElementById('timeInfo').innerHTML = `
+                <strong>Current IST:</strong> ${currentDate.toLocaleDateString()} ${currentTime}<br>
+                <strong>Booking Available From:</strong> ${window.calendarValidator.formatDateForInput(currentDate)}<br>
+                <strong>Booking Available Until:</strong> ${window.calendarValidator.formatDateForInput(maxDate)}<br>
+                <strong>Timezone:</strong> ${Intl.DateTimeFormat().resolvedOptions().timeZone} (Local) → Asia/Kolkata (Indian)
+            `;
+        }
+    }
+
+    // Add event listeners to show debug info
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('booking_date');
+        const timeInput = document.getElementById('booking_time');
+        
+        if (dateInput) {
+            dateInput.addEventListener('change', function() {
+                if (window.calendarValidator) {
+                    const selectedDate = new Date(this.value);
+                    window.calendarValidator.debugDateValidation(selectedDate);
+                    
+                    // Show debug info on page
+                    const currentDate = window.calendarValidator.getCurrentIndianDate();
+                    const selectedDateOnly = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+                    const currentDateOnly = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+                    
+                    document.getElementById('debugInfo').innerHTML = `
+                        <strong>Date Selection Debug:</strong><br>
+                        Selected: ${selectedDate.toDateString()}<br>
+                        Current (IST): ${currentDate.toDateString()}<br>
+                        Is Same Day: ${selectedDateOnly.getTime() === currentDateOnly.getTime()}<br>
+                        Is Valid: ${selectedDateOnly >= currentDateOnly}
+                    `;
+                }
+            });
+        }
+        
+        if (timeInput) {
+            timeInput.addEventListener('change', function() {
+                if (window.calendarValidator) {
+                    const currentDate = window.calendarValidator.getCurrentIndianDate();
+                    const currentTime = window.calendarValidator.getCurrentIndianTime();
+                    
+                    document.getElementById('debugInfo').innerHTML = `
+                        <strong>Time Selection Debug:</strong><br>
+                        Selected Time: ${this.value}<br>
+                        Current Time (IST): ${currentTime}<br>
+                        Buffer Time: ${window.calendarValidator.getCurrentIndianTime()}<br>
+                        Is Valid: ${this.value > currentTime}
+                    `;
+                }
+            });
+        }
+    });
+
+    // Update time info immediately and then every second
+    updateTimeInfo();
+    setInterval(updateTimeInfo, 1000);
+</script>
+{% endblock %}
+{% endblock %} 

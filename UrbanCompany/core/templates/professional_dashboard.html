@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Professional Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Welcome Section -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <div class="flex items-center">
+            {% if professional.profile_picture %}
+                <img src="{{ professional.profile_picture.url }}" 
+                     alt="Profile Picture"
+                     class="w-16 h-16 rounded-full object-cover mr-4">
+            {% else %}
+                <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mr-4">
+                    <i class="fas fa-user text-2xl text-gray-400"></i>
+                </div>
+            {% endif %}
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Welcome, {{ professional.first_name }}!</h1>
+                <p class="text-gray-600">Here's an overview of your bookings and services</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Bookings -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                    <i class="fas fa-calendar-check text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Total Bookings</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ total_bookings }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Bookings -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                    <i class="fas fa-clock text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Pending</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ pending_bookings.count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmed Bookings -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                    <i class="fas fa-check-circle text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Confirmed</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ confirmed_bookings.count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Bookings -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-red-100 text-red-600">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Cancelled</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ cancelled_bookings.count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Recent Bookings</h2>
+            <a href="{% url 'professional_orders' %}" class="text-blue-600 hover:text-blue-800">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        {% if recent_bookings %}
+            <div class="space-y-4">
+                {% for booking in recent_bookings %}
+                <div class="border rounded-lg p-4 hover:bg-gray-50">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-medium text-gray-900">Booking #{{ booking.id }}</h3>
+                            <p class="text-sm text-gray-600">{{ booking.service.name }}</p>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-600">
+                                    <i class="far fa-calendar-alt mr-2"></i>{{ booking.booking_date }}
+                                    <i class="far fa-clock ml-4 mr-2"></i>{{ booking.booking_time }}
+                                </p>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>{{ booking.address }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-semibold text-gray-900">₹{{ booking.total_price }}</p>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if booking.status == 'pending' %}
+                                    bg-yellow-100 text-yellow-800
+                                {% elif booking.status == 'confirmed' %}
+                                    bg-green-100 text-green-800
+                                {% elif booking.status == 'in_progress' %}
+                                    bg-blue-100 text-blue-800
+                                {% elif booking.status == 'completed' %}
+                                    bg-green-100 text-green-800
+                                {% elif booking.status == 'cancelled' %}
+                                    bg-red-100 text-red-800
+                                {% endif %}">
+                                {{ booking.status|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-500">No recent bookings</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

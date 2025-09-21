@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}UrbanCompany | Payment Confirmation{% endblock %}
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Order Summary Header -->
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">🛒 Review Your Order</h2>
+                <p class="text-muted">Please verify your booking details before proceeding to payment.</p>
+            </div>
+
+            <!-- Customer & Service Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <strong>Customer & Service Information</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> {{ user.profile.full_name }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Phone:</strong> {{ user.profile.phone_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            {% if is_cart_checkout %}
+                                <p><strong>Total Services:</strong> {{ all_bookings|length }}</p>
+                                <p><strong>Date:</strong> {{ all_bookings.0.booking_date }}</p>
+                                <p><strong>Address:</strong> {{ all_bookings.0.address }}</p>
+                            {% else %}
+                                <p><strong>Service:</strong> {{ booking.service.name }}</p>
+                                <p><strong>Professional:</strong> {{ booking.professional.get_full_name }}</p>
+                                <p><strong>Date:</strong> {{ booking.booking_date }}</p>
+                                <p><strong>Time:</strong> {{ booking.booking_time }}</p>
+                                <p><strong>Address:</strong> {{ booking.address }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if is_cart_checkout %}
+            <!-- Services List for Cart Checkout -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <strong>Services in Your Order</strong>
+                </div>
+                <div class="card-body">
+                    {% for booking in all_bookings %}
+                    <div class="row mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+                        <div class="col-md-8">
+                            <h6 class="mb-1">{{ booking.service.name }}</h6>
+                            <p class="text-muted small mb-1">
+                                <i class="fas fa-user me-1"></i>{{ booking.professional.get_full_name }}
+                            </p>
+                            <p class="text-muted small mb-1">
+                                <i class="fas fa-calendar me-1"></i>{{ booking.booking_date }} 
+                                <i class="fas fa-clock ms-2 me-1"></i>{{ booking.booking_time }}
+                            </p>
+                            {% if booking.notes %}
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-sticky-note me-1"></i>{{ booking.notes }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h6 class="text-dark">₹{{ booking.total_price }}</h6>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Price Details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <strong>Price Details</strong>
+                </div>
+                <div class="card-body">
+                    {% if is_cart_checkout %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Services ({{ all_bookings|length }}):</span>
+                            <span>₹{{ total_amount }}</span>
+                        </div>
+                    {% else %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Service Price:</span>
+                            <span>₹{{ booking.service.base_price }}</span>
+                        </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total Amount:</strong>
+                        <strong class="text-success">₹{{ total_amount }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pay Button -->
+            <div class="text-center mt-4">
+                <button id="rzp-button" class="btn btn-dark btn-md ">💳 Pay Here</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+    "amount": "{{ amount }}",
+    "currency": "INR",
+    "name": "UrbanCompany",
+    "description": "{% if is_cart_checkout %}Multiple Services Booking Payment{% else %}Service Booking Payment{% endif %}",
+    "image": "https://example.com/your_logo",
+    "order_id": "{{ order_id }}",
+    "handler": function (response) {
+        // Create a form and submit it to handle the payment callback
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{% url 'payment_success' %}";
+
+        // Add payment details
+        var paymentIdInput = document.createElement('input');
+        paymentIdInput.type = 'hidden';
+        paymentIdInput.name = 'razorpay_payment_id';
+        paymentIdInput.value = response.razorpay_payment_id;
+        form.appendChild(paymentIdInput);
+
+        var orderIdInput = document.createElement('input');
+        orderIdInput.type = 'hidden';
+        orderIdInput.name = 'razorpay_order_id';
+        orderIdInput.value = response.razorpay_order_id;
+        form.appendChild(orderIdInput);
+
+        var signatureInput = document.createElement('input');
+        signatureInput.type = 'hidden';
+        signatureInput.name = 'razorpay_signature';
+        signatureInput.value = response.razorpay_signature;
+        form.appendChild(signatureInput);
+
+        // Add booking ID
+        var bookingIdInput = document.createElement('input');
+        bookingIdInput.type = 'hidden';
+        bookingIdInput.name = 'booking_id';
+        bookingIdInput.value = "{{ booking.id }}";
+        form.appendChild(bookingIdInput);
+
+        // Add CSRF token
+        var csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+    "prefill": {
+        "name": "{{ user.profile.full_name }}",
+        "email": "{{ user.email }}",
+        "contact": "{{ user.profile.phone_number }}"
+    },
+    "theme": {
+        "color": "#3399cc"
+    }
+};
+
+var rzp1 = new Razorpay(options);
+
+// Handle payment failure
+rzp1.on('payment.failed', function (response) {
+    alert("Payment failed. Please try again.");
+    window.location.href = "{% url 'payment_failed' %}";
+});
+
+// Open Razorpay when button is clicked
+document.getElementById('rzp-button').onclick = function(e) {
+    e.preventDefault();
+    rzp1.open();
+};
+</script>
+{% endblock %} 

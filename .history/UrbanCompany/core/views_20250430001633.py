@@ -1,0 +1,148 @@
+from django.shortcuts import render,redirect
+from django.contrib.auth import authenticate, login , logout
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+import random
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib.auth.password_validation import validate_password
+
+User = get_user_model()
+
+# Create your views here.
+
+def index(req):
+    return render(req, "index.html")
+
+def login_view(request):
+    if request.method == 'POST':
+        email = request.POST['username']  # email is used as username
+        password = request.POST['password']
+
+        try:
+            user_obj = User.objects.get(email=email) 
+            user = authenticate(request, username=user_obj.username, password=password)
+
+            if user is not None:
+                login(request, user)
+                messages.success(request, 'Login successful.')
+
+                # Redirect based on role
+                if user.is_customer:  # Assuming 'is_customer' is the flag
+                    return redirect('index')
+                elif user.is_professional:  # Assuming 'is_professional' is the flag
+                    return redirect('service')  # Make sure 'service' URL is created
+            else:
+                messages.error(request, 'Invalid email or password.')
+        except User.DoesNotExist:
+            messages.error(request, 'Invalid email or password.')
+
+    return render(request, 'login.html')
+
+
+
+def register_view(request):
+    if request.method == 'POST':
+        username = request.POST['username']
+        email = request.POST['email']
+        password = request.POST['password']
+        role = request.POST['user_type']  # Capture role (customer/professional)
+
+        # Check if username or email is already taken
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already taken.')
+        elif User.objects.filter(email=email).exists():
+            messages.error(request, 'Email already registered.')
+        else:
+            # Create the user with the correct role
+            user = User.objects.create_user(username=username, email=email, password=password)
+            if role == 'customer':
+                user.is_customer = True
+            elif role == 'professional':
+                user.is_professional = True
+            user.save()
+
+            messages.success(request, 'Account created successfully. You can now log in.')
+            return redirect('login')
+    
+    return render(request, 'register.html')
+
+def logout_view(request):
+    logout(request)
+    return redirect('index')
+
+def service_view(request):
+    return render(request, "service.html")
+
+def req_password(request):
+    if request.method == "POST":
+        email = request.POST.get("email")  # Get email from form submission
+
+        if not email:
+            messages.error(request, "Please enter an email address.")
+            return render(request, "req_password.html")
+
+        try:
+            # Check if user exists
+            user = User.objects.get(email=email)
+
+            # Generate OTP
+            userotp = random.randint(1111, 999999)
+            request.session["otp"] = userotp
+
+            # Send OTP email
+            subject = "PetStore - OTP for Reset Password"
+            msg = f"Hello {user.username},\nYour OTP to reset password is: {userotp}\nThank you for using our services."
+            try:
+                send_mail(subject, msg, 'your_email@gmail.com', [user.email])
+                messages.success(request, "OTP sent to your email.")
+                return redirect("reset_password", email=user.email)
+            except Exception as e:
+                messages.error(request, f"Error sending OTP email: {e}")
+                return render(request, "req_password.html")
+
+        except User.DoesNotExist:
+            messages.error(request, "No account found with this email address.")
+            return render(request, "req_password.html")
+
+    return render(request, "req_password.html")
+
+
+def reset_password(request, email):
+    try:
+        user = User.objects.get(email=email)
+    except User.DoesNotExist:
+        messages.error(request, "Invalid reset link.")
+        return redirect("req_password")
+
+    if request.method == "POST":
+        otp_entered = request.POST.get("otp")
+session_otp = request.session.get("otp")  # OTP from the session
+
+        original_otp = request.POST.get("original_otp")  # Hidden field in form
+        password = request.POST.get("password")
+        confirm_password = request.POST.get("confirm_password")
+
+        # Check OTP
+        if otp_entered != original_otp:
+            messages.error(request, "Incorrect OTP. Try again.")
+            return render(request, "reset_password.html", {"email": email, "original_otp": original_otp})
+
+        # Check password match
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return render(request, "reset_password.html", {"email": email, "original_otp": original_otp})
+
+        try:
+            validate_password(password)
+            user.set_password(password)
+            user.save()
+            messages.success(request, "Password reset successful. Please log in.")
+            return redirect("login")
+        except Exception as e:
+            messages.error(request, str(e))
+            return render(request, "reset_password.html", {"email": email, "original_otp": original_otp})
+
+    # If GET request, render reset form (OTP must be passed via query or form beforehand)
+    otp = request.GET.get("otp", "")  # Expect OTP passed as query parameter if needed
+    return render(request, "reset_password.html", {"email": email, "original_otp": otp})

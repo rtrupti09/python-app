@@ -1,0 +1,48 @@
+<!-- professional_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Welcome, {{ professional.user.username }}!</h2>
+  
+  <!-- Profile section -->
+  <div>
+    <h3>Profile Information</h3>
+    <p><strong>Bio:</strong> {{ professional.bio }}</p>
+    <p><strong>Location:</strong> {{ professional.location }}</p>
+    <p><strong>Available for services:</strong> {% if professional.is_available %} Yes {% else %} No {% endif %}</p>
+  </div>
+
+  <!-- Bookings section -->
+  <div>
+    <h3>Your Bookings</h3>
+    {% if bookings %}
+      <table>
+        <tr>
+          <th>Customer</th>
+          <th>Service</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        {% for booking in bookings %}
+        <tr>
+          <td>{{ booking.customer.username }}</td>
+          <td>{{ booking.service.title }}</td>
+          <td>{{ booking.date }} at {{ booking.time }}</td>
+          <td>{{ booking.status }}</td>
+          <td>
+            {% if booking.status == "Pending" %}
+              <a href="{% url 'accept_booking' booking.id %}">Accept</a> | 
+              <a href="{% url 'reject_booking' booking.id %}">Reject</a>
+            {% elif booking.status == "Confirmed" %}
+              <a href="{% url 'complete_booking' booking.id %}">Mark as Completed</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>You have no bookings.</p>
+    {% endif %}
+  </div>
+{% endblock %}

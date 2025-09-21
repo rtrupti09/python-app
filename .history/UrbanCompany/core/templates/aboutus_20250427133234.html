@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us{% endblock %}
+
+{% block body %}
+<!-- About Us Section -->
+<div class="container mx-auto p-4">
+    <div class="text-center py-8">
+        <h1 class="text-3xl font-semibold text-gray-900 mb-4">About Us</h1>
+        <p class="text-lg text-gray-700">Welcome to [Your Company Name], where your comfort is our priority. We connect professional service providers with those who need them, offering a wide range of services that make everyday life easier.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-3">Our Mission</h2>
+            <p class="text-gray-700">Our mission is to empower millions of skilled professionals by offering them a platform to reach customers who are looking for trusted, high-quality home and personal services. We aim to make life more convenient by bringing services to your doorstep with just a few taps.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-3">Why Choose Us?</h2>
+            <ul class="list-disc list-inside text-gray-700">
+                <li><strong>Trusted Professionals</strong>: We carefully vet each service provider to ensure quality and trust.</li>
+                <li><strong>Convenience</strong>: Our platform is user-friendly and allows you to book services anytime, anywhere.</li>
+                <li><strong>Transparent Pricing</strong>: No hidden charges—what you see is what you pay.</li>
+                <li><strong>Excellent Support</strong>: Our dedicated support team is always ready to assist you.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="text-center py-8">
+        <h2 class="text-2xl font-semibold text-gray-900 mb-4">Our Story</h2>
+        <p class="text-lg text-gray-700 max-w-2xl mx-auto">What started as a simple idea has now grown into a trusted platform used by thousands. We're passionate about connecting you to the best professionals, ensuring your satisfaction, and making sure every service is delivered with excellence.</p>
+    </div>
+
+    <div class="text-center py-8">
+        <h2 class="text-2xl font-semibold text-gray-900 mb-4">Join Us</h2>
+        <p class="text-lg text-gray-700 max-w-2xl mx-auto">Experience hassle-free services today with [Your Company Name]. Because we value your time and the quality of your life.</p>
+    </div>
+</div>
+{% endblock %}

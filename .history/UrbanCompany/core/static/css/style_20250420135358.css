@@ -1,0 +1,58 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  body > .container-fluid:last-of-type {
+    margin-top: auto; 
+  }
+  
+  /* login.html css */
+  body {
+    background-color: #f9fafb;
+  }
+  
+  .login-card {
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    max-width: ;
+    margin: auto;
+    margin-top: 60px;
+    background-color: #fff;
+  }
+  
+  .btn-primary {
+    background-color: #6366f1;
+    border: none;
+  }
+  
+  .btn-outline {
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    background-color: #fff;
+  }
+  
+  .btn-outline:hover {
+    background-color: #f3f4f6;
+  }
+  
+  .form-check-input:checked {
+    background-color: #6366f1;
+    border-color: #6366f1;
+  }
+  
+  .forgot-link,
+  .trial-link {
+    text-decoration: none;
+    color: #6366f1;
+  }
+  
+  .forgot-link:hover,
+  .trial-link:hover {
+    text-decoration: underline;
+  }
+  

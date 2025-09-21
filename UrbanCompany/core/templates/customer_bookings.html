@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-12 col-md-8">
+            <h1 class="display-5 fw-bold mb-2">My Bookings</h1>
+            <p class="text-muted mb-0">Track and manage all your service bookings in one place.</p>
+        </div>
+        <div class="col-12 col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                <a href="?status=" class="btn btn-outline-primary {% if not current_status %}active{% endif %}">All</a>
+                <a href="?status=pending" class="btn btn-outline-warning {% if current_status == 'pending' %}active{% endif %}">Pending</a>
+                <a href="?status=payment_completed" class="btn btn-outline-info {% if current_status == 'payment_completed' %}active{% endif %}">Payment Done</a>
+                <a href="?status=confirmed" class="btn btn-outline-primary {% if current_status == 'confirmed' %}active{% endif %}">Confirmed</a>
+                <a href="?status=in_progress" class="btn btn-outline-secondary {% if current_status == 'in_progress' %}active{% endif %}">In Progress</a>
+                <a href="?status=completed" class="btn btn-outline-success {% if current_status == 'completed' %}active{% endif %}">Completed</a>
+                <a href="?status=cancelled" class="btn btn-outline-danger {% if current_status == 'cancelled' %}active{% endif %}">Cancelled</a>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-list-check fs-2 text-primary"></i></div>
+                    <h6 class="text-muted">Total</h6>
+                    <h3 class="fw-bold">{{ total_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-hourglass-split fs-2 text-warning"></i></div>
+                    <h6 class="text-muted">Pending</h6>
+                    <h3 class="fw-bold text-warning">{{ pending_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-cash-coin fs-2 text-info"></i></div>
+                    <h6 class="text-muted">Payment Done</h6>
+                    <h3 class="fw-bold text-info">{{ payment_completed_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-patch-check fs-2 text-primary"></i></div>
+                    <h6 class="text-muted">Confirmed</h6>
+                    <h3 class="fw-bold text-primary">{{ confirmed_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-play-circle fs-2 text-secondary"></i></div>
+                    <h6 class="text-muted">In Progress</h6>
+                    <h3 class="fw-bold text-info">{{ in_progress_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow text-center h-100">
+                <div class="card-body">
+                    <div class="mb-2"><i class="bi bi-check-circle fs-2 text-success"></i></div>
+                    <h6 class="text-muted">Completed</h6>
+                    <h3 class="fw-bold text-success">{{ completed_bookings }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Service</th>
+                                <th>Professional</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Payment Status</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if booking.service.category.icon %}
+                                                <img src="{{ booking.service.category.icon.url }}" 
+                                                     alt="{{ booking.service.name }}" 
+                                                     class="rounded me-2 fixed-image" 
+                                                     style="width: 40px; height: 40px; object-fit: contain; background: #fff;" />
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-medium">{{ booking.service.name }}</div>
+                                                <small class="text-muted">{{ booking.service.category.name }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if booking.professional.profile_picture %}
+                                                <img src="{{ booking.professional.profile_picture.url }}" 
+                                                     alt="{{ booking.professional.first_name }}" 
+                                                     class="rounded-circle me-2" 
+                                                     style="width: 32px; height: 32px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center" 
+                                                     style="width: 32px; height: 32px;">
+                                                    <span class="text-white small">
+                                                        {{ booking.professional.first_name|first }}{{ booking.professional.last_name|first }}
+                                                    </span>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-medium">{{ booking.professional.first_name }} {{ booking.professional.last_name }}</div>
+                                                <small class="text-muted">{{ booking.professional.phone_number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ booking.booking_date }}</td>
+                                    <td>{{ booking.booking_time }}</td>
+                                    <td>
+                                        <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% elif booking.status == 'confirmed' %}bg-primary{% elif booking.status == 'payment_completed' %}bg-info{% elif booking.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            {{ booking.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if booking.payment %}
+                                            <span class="badge {% if booking.payment.payment_status == 'Completed' %}bg-success{% elif booking.payment.payment_status == 'Pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ booking.payment.payment_status }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No Payment</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ booking.total_price }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#bookingModal{{ booking.id }}">
+                                                View Details
+                                            </button>
+                                            {% if booking.status == 'pending' %}
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#cancelModal{{ booking.id }}">
+                                                    Cancel
+                                                </button>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Booking Details Modal -->
+                                        <div class="modal fade" id="bookingModal{{ booking.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Booking Details</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Service</label>
+                                                            <span class="fw-medium">{{ booking.service.name }}</span>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Professional</label>
+                                                            <span class="fw-medium">{{ booking.professional.first_name }} {{ booking.professional.last_name }}</span>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Date & Time</label>
+                                                            <span class="fw-medium">{{ booking.booking_date }} at {{ booking.booking_time }}</span>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Address</label>
+                                                            <span class="fw-medium">{{ booking.address }}</span>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Booking Status</label>
+                                                            <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% elif booking.status == 'confirmed' %}bg-primary{% elif booking.status == 'payment_completed' %}bg-info{% elif booking.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                                                {{ booking.status|title }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Payment Status</label>
+                                                            {% if booking.payment %}
+                                                                <span class="badge {% if booking.payment.payment_status == 'Completed' %}bg-success{% elif booking.payment.payment_status == 'Pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                                                    {{ booking.payment.payment_status }}
+                                                                </span>
+                                                                {% if booking.payment.transaction_id %}
+                                                                    <br><small class="text-muted">Transaction ID: {{ booking.payment.transaction_id }}</small>
+                                                                {% endif %}
+                                                            {% else %}
+                                                                <span class="badge bg-secondary">No Payment Record</span>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Total Amount</label>
+                                                            <span class="fw-medium">₹{{ booking.total_price }}</span>
+                                                        </div>
+                                                        {% if booking.notes %}
+                                                        <div class="mb-3">
+                                                            <label class="text-muted d-block">Notes</label>
+                                                            <span class="fw-medium">{{ booking.notes }}</span>
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cancel Booking Modal -->
+                                        {% if booking.status == 'pending' %}
+                                            <div class="modal fade" id="cancelModal{{ booking.id }}" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Cancel Booking</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure you want to cancel this booking?</p>
+                                                            <form method="post" action="{% url 'cancel_booking' booking.id %}">
+                                                                {% csrf_token %}
+                                                                <div class="mb-3">
+                                                                    <label for="cancel_reason" class="form-label">Reason for cancellation</label>
+                                                                    <textarea class="form-control" id="cancel_reason" name="cancel_reason" rows="3" required></textarea>
+                                                                </div>
+                                                                <div class="text-end">
+                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                                    <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x display-1 text-muted"></i>
+                    <h5 class="mt-3">No bookings found</h5>
+                    <p class="text-muted">You haven't made any bookings yet.</p>
+                    <a href="{% url 'index' %}" class="btn btn-primary mt-3">Browse Services</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

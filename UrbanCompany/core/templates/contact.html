@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block body %}
+<style>
+  body {
+    background-color: #f8f9fa;
+  }
+  .btn-purple {
+    background-color: #171718;
+    color: white;
+  }
+  .btn-purple:hover {
+    background-color: #131314;
+  }
+  .col-divider {
+    border-right: 1px solid #ccc;
+  }
+  footer {
+    background-color: #f1f3f5;
+    padding: 40px 0;
+  }
+  .footer-links a {
+    color: #000;
+    text-decoration: none;
+  }
+  .footer-links a:hover {
+    text-decoration: underline;
+  }
+  .social-links a {
+    margin-right: 10px;
+    color: black;
+  }
+</style>
+
+<div class="container py-5">
+  <div class="row">
+    <!-- Left Side: Contact Form -->
+    <div class="col-md-6 col-divider pe-md-5">
+      <h4 class="fw-bold mb-4">Contact us</h4>
+      <form method="POST" action="{% url 'contact' %}" id="contactForm">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="name" class="form-label">Full Name</label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="Enter full name" required />
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email address" required />
+        </div>
+        <div class="mb-3">
+          <label for="phone" class="form-label">Enter Phone Number</label>
+          <div class="input-group">
+            <select class="form-select" style="max-width: 100px;">
+              <option selected>+91</option>
+            </select>
+            <input type="text" id="phone" name="phone" class="form-control" placeholder="Phone Number" required />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="subject" class="form-label">Subject</label>
+          <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter subject" required />
+        </div>
+        <div class="mb-3">
+          <label for="message" class="form-label">Enter Message</label>
+          <textarea id="message" name="message" class="form-control" rows="4" placeholder="Enter message" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-purple px-4">Submit</button>
+      </form>
+    </div>
+
+    <!-- Right Side: Help Cards -->
+    <div class="col-md-6 ps-md-5 pt-md-0 pt-4">
+      <div class="d-grid gap-3">
+        <div class="card p-3">
+          <h6>Need help?</h6>
+          <p>For any immediate help regarding your bookings, please log in and visit our Help Center.</p>
+          <a href="#" class="text-decoration-none text-primary fw-semibold">Open Help Center →</a>
+        </div>
+        <div class="card p-3">
+          <h6>Still facing issues?</h6>
+          <p>If you've already tried chatting with us and are not satisfied with the resolution - please email us at <strong>resolve@urbancompany.com</strong>. We will get back to you within 24–48 hours.</p>
+        </div>
+        <div class="card p-3">
+          <h6>Media inquiries</h6>
+          <p>For media inquiries, you can send us an email on <strong>press@urbancompany.com</strong></p>
+        </div>
+        <div class="card p-3">
+          <h6>What is our helpline number?</h6>
+          <p>We have switched from a customer care phone number to a fast, simple-to-use chat-based support. Just open our Help Center, select your issue, and initiate a chat with us.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+        <h4 class="mt-3 mb-2">Thank You!</h4>
+        <p class="text-muted">Your message has been sent successfully. We will get back to you soon.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-purple px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contactForm = document.getElementById('contactForm');
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log('Form submitted');
+        
+        // Get form data
+        const formData = new FormData(this);
+        
+        // Send AJAX request
+        fetch("{% url 'contact' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            console.log('Response received:', response);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Data:', data);
+            if (data.status === 'success') {
+                // Show success modal
+                successModal.show();
+                console.log('Modal shown');
+                
+                // Reset form
+                contactForm.reset();
+            } else {
+                alert(data.message || 'There was an error submitting your message. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('There was an error submitting your message. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}
+
+

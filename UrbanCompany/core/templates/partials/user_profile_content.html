@@ -1,0 +1,101 @@
+<!-- templates/partials/user_profile_content.html -->
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-3xl font-bold text-black mb-8">My Profile</h1>
+
+  <div class="bg-[#f9f9f9] rounded-xl shadow-xl overflow-hidden">
+    <!-- Profile Header -->
+    <div class="bg-black text-white p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0">
+        <div class="w-24 h-24 rounded-full bg-gray-700 flex items-center justify-center border-4 border-white">
+          <span class="text-3xl font-semibold text-white">
+            {{ user.username|first }}
+          </span>
+        </div>
+        <div class="flex-grow">
+          <h2 class="text-2xl font-semibold">{{ user.username }}</h2>
+          <p class="text-gray-300">{{ user.email }}</p>
+        </div>
+        <div>
+          <a href="{% url 'edit_customer_profile' %}" class="inline-flex items-center px-4 py-2 bg-white text-black rounded-lg hover:bg-gray-100 transition-colors">
+            <i class="bi bi-pencil me-2"></i>Edit Profile
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Details -->
+    <div class="p-6 bg-white">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Personal Information -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Personal Information</h3>
+
+          <div class="space-y-3 text-gray-700">
+            <div><span class="font-medium">Full Name:</span> {{ user_profile.full_name }}</div>
+            <div><span class="font-medium">Phone Number:</span> {{ user_profile.phone_number }}</div>
+            <div><span class="font-medium">Email:</span> {{ user.email }}</div>
+            <div><span class="font-medium">Address:</span> {{ user_profile.address_line }}</div>
+            <div><span class="font-medium">City:</span> {{ user_profile.city }}</div>
+            <div><span class="font-medium">Postal Code:</span> {{ user_profile.postal_code }}</div>
+            <div><span class="font-medium">Country:</span> {{ user_profile.country }}</div>
+          </div>
+        </div>
+
+        <!-- Booking Statistics -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Booking Statistics</h3>
+
+          <div class="space-y-3 text-gray-700">
+            <div><span class="font-medium">Total Bookings:</span> {{ total_bookings }}</div>
+            <div><span class="font-medium">Completed Bookings:</span> {{ completed_bookings }}</div>
+            <div><span class="font-medium">Pending Bookings:</span> {{ pending_bookings }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Recent Bookings</h3>
+        
+        {% if recent_bookings %}
+          <div class="space-y-4">
+            {% for booking in recent_bookings %}
+              <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-medium text-gray-900">{{ booking.service.name }}</h4>
+                    <p class="text-sm text-gray-600">with {{ booking.professional.user.get_full_name }}</p>
+                    <p class="text-sm text-gray-600">{{ booking.booking_date }} at {{ booking.booking_time }}</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-sm font-medium
+                    {% if booking.status == 'completed' %}bg-green-100 text-green-800
+                    {% elif booking.status == 'pending' %}bg-yellow-100 text-yellow-800
+                    {% elif booking.status == 'cancelled' %}bg-red-100 text-red-800
+                    {% else %}bg-blue-100 text-blue-800{% endif %}">
+                    {{ booking.status|title }}
+                  </span>
+                </div>
+                <div class="mt-2 text-sm text-gray-600">
+                  <p>Address: {{ booking.address }}</p>
+                  <p>Total: ${{ booking.total_price }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-gray-600">No bookings found.</p>
+        {% endif %}
+      </div>
+
+      <!-- Buttons -->
+      <div class="mt-8 flex flex-col sm:flex-row gap-4">
+        <a href="{% url 'edit_profile' %}" class="bg-black text-white px-6 py-2 rounded-md text-center hover:bg-gray-900">
+          Edit Profile
+        </a>
+        <a href="{% url 'services' %}" class="bg-gray-300 text-black px-6 py-2 rounded-md text-center hover:bg-gray-400">
+          Book a Service
+        </a>
+      </div>
+    </div>
+  </div>
+</div> 

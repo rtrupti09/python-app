@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <title>Professional Profile Setup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-black via-gray-900 to-black min-h-screen flex items-center justify-center p-6 font-sans text-white">
+
+  <div class="max-w-xl w-full bg-white p-10 rounded-3xl shadow-2xl ring-1 ring-gray-800 text-gray-900">
+
+    <h1 class="text-4xl font-extrabold mb-12 text-center tracking-wide bg-gradient-to-r from-black to-gray-800 bg-clip-text text-transparent">
+      Professional Profile Setup
+    </h1>
+
+    <!-- Stepper -->
+    <div class="flex justify-between items-center w-full max-w-3xl mx-auto mb-12 relative">
+  {% for s in "123" %}
+  <div class="flex flex-col items-center flex-1 relative z-10">
+    <!-- Step Circle -->
+    <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 
+      {% if step == s|add:'0' %}
+        bg-black text-white ring-4 ring-white shadow-lg
+      {% elif step > s|add:'0' %}
+        bg-gray-800 text-white ring-2 ring-gray-400
+      {% else %}
+        bg-gray-300 text-gray-500
+      {% endif %}">
+      {{ s }}
+    </div>
+
+    <!-- Step Label -->
+    <div class="mt-2 text-xs font-medium text-center
+      {% if step == s|add:'0' %}
+        text-black
+      {% elif step > s|add:'0' %}
+        text-gray-800
+      {% else %}
+        text-gray-400
+      {% endif %}">
+      {% if s == "1" %}Basic Info{% elif s == "2" %}Experience{% else %}Final{% endif %}
+    </div>
+  </div>
+
+  <!-- Connector Line -->
+  {% if not forloop.last %}
+  <div class="absolute top-5 left-[calc((100%/3)*{{ forloop.counter }} - (100%/6))] w-[calc(100%/3)] h-1 z-0
+    {% if step > s|add:'0' %}
+      bg-gradient-to-r from-black via-gray-800 to-gray-700
+    {% else %}
+      bg-gray-300
+    {% endif %}">
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+
+
+    <form method="POST" class="space-y-8">
+      {% csrf_token %}
+      <input type="hidden" name="step" value="{{ step }}">
+
+      {% if step == 1 %}
+        <div>
+          <label for="bio" class="block mb-2 font-semibold text-gray-800">Bio</label>
+          <textarea id="bio" name="bio" rows="4" required
+            placeholder="Tell us a bit about yourself..."
+            class="w-full rounded-xl border border-gray-300 p-4 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition resize-none shadow-md">{{ form_data.bio }}</textarea>
+        </div>
+
+        <div>
+          <label for="gender" class="block mb-2 font-semibold text-gray-800">Gender</label>
+          <select id="gender" name="gender" required
+            class="w-full rounded-xl border border-gray-300 p-3 px-2 text-gray-800 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md">
+            <option value="" disabled selected>Select gender</option>
+            <option value="male" {% if form_data.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if form_data.gender == 'female' %}selected{% endif %}>Female</option>
+            <option value="other" {% if form_data.gender == 'other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="age" class="block mb-2 font-semibold text-gray-800">Age</label>
+          <input id="age" type="number" name="age" min="18" required
+            placeholder="Your age"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.age }}">
+        </div>
+
+      {% elif step == 2 %}
+        <div>
+          <label for="location" class="block mb-2 font-semibold text-gray-800">Location</label>
+          <input id="location" type="text" name="location" required
+            placeholder="Your city or area"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.location }}">
+        </div>
+
+        <div>
+          <label for="phone_number" class="block mb-2 font-semibold text-gray-800">Phone Number</label>
+          <input id="phone_number" type="tel" name="phone_number"
+            placeholder="+91 12345 67890"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.phone_number }}">
+        </div>
+
+        <div>
+          <label for="experience" class="block mb-2 font-semibold text-gray-800">Years of Experience</label>
+          <input id="experience" type="number" name="experience" min="0"
+            placeholder="0"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.experience }}">
+        </div>
+
+      {% elif step == 3 %}
+        <div>
+          <label for="certifications" class="block mb-2 font-semibold text-gray-800">Certifications</label>
+          <textarea id="certifications" name="certifications" rows="3"
+            placeholder="List your certifications"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition resize-none shadow-md">{{ form_data.certifications }}</textarea>
+        </div>
+
+        <div>
+          <label for="linkedin" class="block mb-2 font-semibold text-gray-800">LinkedIn Profile</label>
+          <input id="linkedin" type="url" name="linkedin"
+            placeholder="https://linkedin.com/in/yourprofile"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.linkedin }}">
+        </div>
+
+        <div>
+          <label for="service_area" class="block mb-2 font-semibold text-gray-800">Service Area</label>
+          <input id="service_area" type="text" name="service_area"
+            placeholder="City or region you serve"
+            class="w-full rounded-xl border border-gray-300 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-black/30 focus:border-transparent transition shadow-md"
+            value="{{ form_data.service_area }}">
+        </div>
+
+        <label class="inline-flex items-center space-x-3 cursor-pointer select-none mt-4">
+          <input type="checkbox" name="is_available" class="form-checkbox h-6 w-6 text-black border-black focus:ring-black" {% if form_data.is_available %}checked{% endif %}>
+          <span class="text-gray-800 font-semibold">Available for hire</span>
+        </label>
+      {% endif %}
+
+      <!-- Navigation Buttons -->
+      <div class="flex justify-between pt-10 border-t border-gray-300 mt-6">
+        {% if step > 1 %}
+          <button type="submit" name="action" value="back"
+            class="rounded-xl border border-gray-400 px-6 py-3 text-gray-700 bg-white hover:bg-gray-100 transition shadow-md">
+            ← Back
+          </button>
+        {% else %}
+          <div></div>
+        {% endif %}
+
+        {% if step < 3 %}
+          <button type="submit" name="action" value="next"
+            class="rounded-xl bg-black px-8 py-3 text-white font-semibold shadow-md hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-black/30 transition">
+            Next →
+          </button>
+        {% else %}
+          <button type="submit" name="action" value="submit"
+            class="rounded-xl bg-gradient-to-r from-green-600 to-green-500 px-8 py-3 text-white font-semibold shadow-md hover:from-green-700 hover:to-green-600 focus:outline-none focus:ring-4 focus:ring-green-400 transition">
+            Submit
+          </button>
+        {% endif %}
+      </div>
+    </form>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Professional Profile Setup</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 p-8">
+  <div class="max-w-xl mx-auto bg-white p-6 rounded shadow">
+
+    <h1 class="text-2xl font-bold mb-6">Professional Profile Setup</h1>
+
+    <!-- Stepper -->
+    <div class="flex mb-8">
+      {% for s in "123" %}
+      <div class="flex-1 text-center">
+        <div class="mx-auto mb-2 w-8 h-8 rounded-full border-2 flex items-center justify-center
+          {% if step == s|add:'0' %}
+            border-blue-600 bg-blue-600 text-white
+          {% else %}
+            border-gray-300 text-gray-400
+          {% endif %}">
+          {{ s }}
+        </div>
+        <div class="text-sm font-medium">
+          {% if s == "1" %}Basic Info{% elif s == "2" %}Experience & Contact{% else %}Final Details{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="step" value="{{ step }}">
+
+      {% if step == 1 %}
+        <label class="block mb-2 font-semibold">Bio</label>
+        <textarea name="bio" rows="4" required
+          class="w-full border border-gray-300 rounded p-2 mb-4">{{ form_data.bio }}</textarea>
+
+        <label class="block mb-2 font-semibold">Gender</label>
+        <select name="gender" class="w-full border border-gray-300 rounded p-2 mb-4">
+          <option value="">Select gender</option>
+          <option value="male" {% if form_data.gender == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form_data.gender == 'female' %}selected{% endif %}>Female</option>
+          <option value="other" {% if form_data.gender == 'other' %}selected{% endif %}>Other</option>
+        </select>
+
+        <label class="block mb-2 font-semibold">Age</label>
+        <input type="number" name="age" min="18" class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.age }}">
+
+      {% elif step == 2 %}
+        <label class="block mb-2 font-semibold">Location</label>
+        <input type="text" name="location" required class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.location }}">
+
+        <label class="block mb-2 font-semibold">Phone Number</label>
+        <input type="tel" name="phone_number" class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.phone_number }}">
+
+        <label class="block mb-2 font-semibold">Years of Experience</label>
+        <input type="number" name="experience" min="0" class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.experience }}">
+
+      {% elif step == 3 %}
+        <label class="block mb-2 font-semibold">Certifications</label>
+        <textarea name="certifications" rows="3" class="w-full border border-gray-300 rounded p-2 mb-4">{{ form_data.certifications }}</textarea>
+
+        <label class="block mb-2 font-semibold">LinkedIn Profile</label>
+        <input type="url" name="linkedin" class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.linkedin }}">
+
+        <label class="block mb-2 font-semibold">Service Area</label>
+        <input type="text" name="service_area" class="w-full border border-gray-300 rounded p-2 mb-4" 
+          value="{{ form_data.service_area }}">
+
+        <label class="inline-flex items-center mb-4">
+          <input type="checkbox" name="is_available" class="mr-2" {% if form_data.is_available %}checked{% endif %}>
+          Available for hire
+        </label>
+      {% endif %}
+
+      <div class="flex justify-between">
+        {% if step > 1 %}
+          <button type="submit" name="action" value="back" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">
+            Back
+          </button>
+        {% else %}
+          <div></div>
+        {% endif %}
+
+        {% if step < 3 %}
+          <button type="submit" name="action" value="next" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            Next
+          </button>
+        {% else %}
+          <button type="submit" name="action" value="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+            Submit
+          </button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</body>
+</html>

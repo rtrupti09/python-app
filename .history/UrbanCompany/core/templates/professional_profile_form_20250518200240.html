@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <title>Professional Profile Setup</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-6">
+  <div class="max-w-xl w-full bg-white p-8 rounded-2xl shadow-lg ring-1 ring-gray-200">
+
+    <h1 class="text-3xl font-extrabold mb-8 text-gray-900 text-center tracking-tight">
+      Professional Profile Setup
+    </h1>
+
+    <!-- Stepper -->
+    <div class="flex mb-10">
+      {% for s in "123" %}
+      <div class="flex-1 text-center relative">
+        <div class="mx-auto mb-2 w-10 h-10 rounded-full border-2 flex items-center justify-center
+          {% if step == s|add:'0' %}
+            border-blue-600 bg-blue-600 text-white shadow-md
+          {% else %}
+            border-gray-300 text-gray-400 bg-gray-100
+          {% endif %} transition-colors duration-300 ease-in-out">
+          {{ s }}
+        </div>
+        <div class="text-sm font-semibold text-gray-700 select-none">
+          {% if s == "1" %}Basic Info{% elif s == "2" %}Experience & Contact{% else %}Final Details{% endif %}
+        </div>
+
+        {% if not forloop.last %}
+        <!-- connector line -->
+        <div class="absolute top-5 right-0 w-full h-0.5 bg-gray-300 -z-10" style="left: 50%; right: -50%;"></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <form method="POST" class="space-y-6">
+      {% csrf_token %}
+      <input type="hidden" name="step" value="{{ step }}">
+
+      {% if step == 1 %}
+        <div>
+          <label for="bio" class="block mb-2 font-semibold text-gray-800">Bio</label>
+          <textarea id="bio" name="bio" rows="4" required
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow resize-none">{{ form_data.bio }}</textarea>
+        </div>
+
+        <div>
+          <label for="gender" class="block mb-2 font-semibold text-gray-800">Gender</label>
+          <select id="gender" name="gender" class="w-full rounded-md border border-gray-300 p-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow">
+            <option value="">Select gender</option>
+            <option value="male" {% if form_data.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if form_data.gender == 'female' %}selected{% endif %}>Female</option>
+            <option value="other" {% if form_data.gender == 'other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="age" class="block mb-2 font-semibold text-gray-800">Age</label>
+          <input id="age" type="number" name="age" min="18"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.age }}">
+        </div>
+
+      {% elif step == 2 %}
+        <div>
+          <label for="location" class="block mb-2 font-semibold text-gray-800">Location</label>
+          <input id="location" type="text" name="location" required
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.location }}">
+        </div>
+
+        <div>
+          <label for="phone_number" class="block mb-2 font-semibold text-gray-800">Phone Number</label>
+          <input id="phone_number" type="tel" name="phone_number"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.phone_number }}">
+        </div>
+
+        <div>
+          <label for="experience" class="block mb-2 font-semibold text-gray-800">Years of Experience</label>
+          <input id="experience" type="number" name="experience" min="0"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.experience }}">
+        </div>
+
+      {% elif step == 3 %}
+        <div>
+          <label for="certifications" class="block mb-2 font-semibold text-gray-800">Certifications</label>
+          <textarea id="certifications" name="certifications" rows="3"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow resize-none">{{ form_data.certifications }}</textarea>
+        </div>
+
+        <div>
+          <label for="linkedin" class="block mb-2 font-semibold text-gray-800">LinkedIn Profile</label>
+          <input id="linkedin" type="url" name="linkedin"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.linkedin }}">
+        </div>
+
+        <div>
+          <label for="service_area" class="block mb-2 font-semibold text-gray-800">Service Area</label>
+          <input id="service_area" type="text" name="service_area"
+            class="w-full rounded-md border border-gray-300 p-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+            value="{{ form_data.service_area }}">
+        </div>
+
+        <label class="inline-flex items-center space-x-2 cursor-pointer select-none">
+          <input type="checkbox" name="is_available" class="form-checkbox h-5 w-5 text-blue-600" {% if form_data.is_available %}checked{% endif %}>
+          <span class="text-gray-800 font-semibold">Available for hire</span>
+        </label>
+      {% endif %}
+
+      <div class="flex justify-between pt-4 border-t border-gray-200">
+        {% if step > 1 %}
+          <button type="submit" name="action" value="back" class="rounded-md border border-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-100 transition">
+            Back
+          </button>
+        {% else %}
+          <div></div>
+        {% endif %}
+
+        {% if step < 3 %}
+          <button type="submit" name="action" value="next" class="rounded-md bg-blue-600 px-6 py-2 text-white font-semibold shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            Next
+          </button>
+        {% else %}
+          <button type="submit" name="action" value="submit" class="rounded-md bg-green-600 px-6 py-2 text-white font-semibold shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 transition">
+            Submit
+          </button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</body>
+</html>

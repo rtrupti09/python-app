@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+  {% if user.is_professional %}
+    {% include "partials/profile_content.html" %}
+  {% else %}
+    {% include "partials/user_profile_content.html" %}
+  {% endif %}
+{% endblock %}

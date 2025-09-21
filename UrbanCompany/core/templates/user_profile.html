@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block body %}
+<style>
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #3e3d3f 0%, #0a0a0a 100%);
+        color: #fff;
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(106,17,203,0.15);
+    }
+    .profile-header {
+        background: linear-gradient(90deg, #f8fafc 60%, #e0e7ff 100%);
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .profile-header .edit-btn {
+        background: #101010;
+        color: #fff;
+        border-radius: 2rem;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+    .profile-header .edit-btn:hover {
+        background: #262627;
+        color: #fff;
+    }
+    .card-custom {
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: none;
+    }
+    .stats-box {
+        background: #f1f5f9;
+        border-radius: 0.75rem;
+        padding: 1rem 0.5rem;
+        text-align: center;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 1px 4px rgba(37,117,252,0.07);
+    }
+    .stats-box h3 {
+        margin-bottom: 0.25rem;
+        font-size: 1.7rem;
+        color: hsl(180, 4%, 5%);
+        font-weight: 700;
+    }
+    .stats-box p {
+        margin-bottom: 0;
+        color: #1a1b1c;
+        font-size: 1rem;
+    }
+    .recent-table th, .recent-table td {
+        vertical-align: middle;
+        font-size: 1rem;
+        padding: 0.5rem 0.75rem;
+    }
+    .recent-table th {
+        background: #f1f5f9;
+        color: #000000;
+        font-weight: 600;
+    }
+    .badge-status {
+        font-size: 0.95rem;
+        padding: 0.4em 1em;
+        border-radius: 1rem;
+        font-weight: 500;
+    }
+    .badge-completed { background: #22c55e; color: #fff; }
+    .badge-cancelled { background: #ef4444; color: #fff; }
+    .badge-pending { background: #f59e42; color: #fff; }
+    .recent-table-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 0.5rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .recent-table-row:hover {
+        background: #f0f6ff;
+        transition: background 0.2s;
+    }
+    .recent-table .service-name {
+        font-weight: 600;
+        color: #151516;
+    }
+    .recent-table .professional-name {
+        font-weight: 500;
+        color: #111111;
+    }
+    .card-header-modern {
+        background: linear-gradient(90deg, #e0e7ff 60%, #f8fafc 100%);
+        border-radius: 1rem 1rem 0 0;
+        border: none;
+        box-shadow: 0 1px 4px rgba(37,117,252,0.07);
+    }
+</style>
+<div class="container py-4">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ user.username|first }}
+        </div>
+        <div class="flex-grow-1">
+            <h2 class="mb-1" style="font-weight:700;">{{ user_profile.full_name }}</h2>
+            <div class="text-muted">{{ user.email }}</div>
+        </div>
+        <a href="{% url 'edit_customer_profile' %}" class="edit-btn ms-auto">
+            <i class="bi bi-pencil me-2"></i>Edit Profile
+        </a>
+    </div>
+    <div class="row g-3">
+        <!-- Personal Info -->
+        <div class="col-md-5">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <h5 class="mb-3" style="font-weight:600;">Personal Information</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><span class="text-muted">Full Name:</span> <span class="fw-medium">{{ user_profile.full_name }}</span></li>
+                        <li class="mb-2"><span class="text-muted">Phone:</span> <span class="fw-medium">{{ user_profile.phone_number }}</span></li>
+                        <li class="mb-2"><span class="text-muted">Email:</span> <span class="fw-medium">{{ user.email }}</span></li>
+                        <li class="mb-2"><span class="text-muted">Address:</span> <span class="fw-medium">{{ user_profile.address_line }}</span></li>
+                        <li class="mb-2"><span class="text-muted">City:</span> <span class="fw-medium">{{ user_profile.city }}</span></li>
+                        <li class="mb-2"><span class="text-muted">Postal Code:</span> <span class="fw-medium">{{ user_profile.postal_code }}</span></li>
+                        <li><span class="text-muted">Country:</span> <span class="fw-medium">{{ user_profile.country }}</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Booking Stats -->
+        <div class="col-md-7">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <h5 class="mb-3" style="font-weight:600;">Booking Statistics</h5>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="stats-box">
+                                <h3>{{ total_bookings }}</h3>
+                                <p>Total</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stats-box">
+                                <h3>{{ completed_bookings }}</h3>
+                                <p>Completed</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stats-box">
+                                <h3>{{ pending_bookings }}</h3>
+                                <p>Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Bookings -->
+        <div class="col-12">
+            <div class="card card-custom bg-dark">
+                <div class="card-header card-header-modern d-flex justify-content-between align-items-center bg-dark">
+                    <h5 class="mb-0" style="font-weight:600;">Recent Bookings</h5>
+                    <a href="{% url 'customer_bookings' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover recent-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Professional</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in recent_bookings %}
+                                        <tr class="recent-table-row">
+                                            <td>
+                                                {% if booking.service.image_url %}
+                                                    <img src="{{ booking.service.image_url }}" class="recent-table-avatar fixed-image" alt="Service" style="object-fit: contain; background: #fff;" />
+                                                {% else %}
+                                                    <img src="{% static 'images/main_image.png' %}" class="recent-table-avatar" alt="Service">
+                                                {% endif %}
+                                                <span class="service-name">{{ booking.service.name }}</span>
+                                            </td>
+                                            <td>
+                                                {% if booking.professional.profile_pic_url %}
+                                                    <img src="{{ booking.professional.profile_pic_url }}" class="recent-table-avatar fixed-image" alt="Professional" style="object-fit: contain; background: #fff;" />
+                                                {% else %}
+                                                    <img src="{% static 'images/user_image.png' %}" class="recent-table-avatar" alt="Professional">
+                                                {% endif %}
+                                                <span class="professional-name">{{ booking.professional.first_name }} {{ booking.professional.last_name }}</span>
+                                            </td>
+                                            <td>{{ booking.booking_date }}</td>
+                                            <td>{{ booking.booking_time }}</td>
+                                            <td>
+                                                <span class="badge badge-status {% if booking.status == 'completed' %}badge-completed{% elif booking.status == 'cancelled' %}badge-cancelled{% else %}badge-pending{% endif %}">
+                                                    {{ booking.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>₹{{ booking.total_price }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">No bookings found.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
